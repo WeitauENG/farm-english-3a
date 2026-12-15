@@ -453,17 +453,17 @@ function startTraining(mid){
 }
 
 /* ---------- Tafel: Live-Ticker für die Lehrkraft ---------- */
-let tafelTimer=null;
+let tafelTimer=null;try{localStorage.removeItem('e3a.tafelcode')}catch(e){}
 function vTafel(){
   setNav('');
   if(!SYNC){app.innerHTML=`<main class="band"><div class="wrap"><h1 class="page">Tafel</h1><p class="lead">Die Ergebnis-Tabelle ist noch nicht verbunden.</p></div></main>`;return}
-  const code=store.get('tafelcode',''),tage=store.get('tafeltage',1);
+  const code=(()=>{try{return sessionStorage.getItem('e3a.tafelcode')||''}catch(e){return ''}})(),tage=store.get('tafeltage',1);
   app.innerHTML=`<main class="band"><div class="wrap"><h1 class="page">Live an der Tafel</h1>
   <div class="acts"><input class="gap" id="tf-code" type="password" placeholder="Lese-Code" value="${esc(code)}" aria-label="Lese-Code der Lehrkraft"><select id="tf-tage" aria-label="Zeitraum">${[[1,'Heute (live)'],[7,'7 Tage'],[30,'30 Tage'],[400,'Schuljahr']].map(([v,l])=>`<option value="${v}"${v==tage?' selected':''}>${l}</option>`).join('')}</select><button class="btn" type="button" id="tf-go">Anzeigen</button><span class="note" id="tf-st"></span></div>
   <div class="tafel"><section><h2>Neueste Ergebnisse</h2><ol id="tf-live" class="ticker"></ol></section><section><h2>Je Schüler</h2><div class="scroll"><table class="k-tab"><thead><tr><th>Name</th><th>Anzahl</th><th>Ø %</th><th>Letzte Ergebnisse</th></tr></thead><tbody id="tf-sch"></tbody></table></div></section></div></div></main>`;
   const load=async()=>{
-    const c=$('#tf-code')?.value.trim();if(!c)return;store.set('tafelcode',c);const t=+$('#tf-tage').value;store.set('tafeltage',t);
-    try{const r=await fetch(SYNC+'?code='+encodeURIComponent(c)+'&tage='+t);const j=await r.json();
+    const c=$('#tf-code')?.value.trim();if(!c)return;try{sessionStorage.setItem('e3a.tafelcode',c)}catch(e){}const t=+$('#tf-tage').value;store.set('tafeltage',t);
+    try{const r=await fetch(SYNC,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({aktion:'lesen',code:c,tage:t})});const j=await r.json();
       if(!j.ok){$('#tf-st').textContent='Code falsch.';return}
       const Z=j.zeilen.sort((a,b)=>b.zeit.localeCompare(a.zeit));
       const cls=p=>p>=80?'v':p>=50?'u':'n';const dt=z=>{const d=new Date(z);return d.toLocaleDateString('de-AT')+' '+d.toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'})};
