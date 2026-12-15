@@ -155,6 +155,7 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px;padding
 .pc{display:inline-block;min-width:64px;text-align:center;font-weight:700;border-radius:8px;padding:2px 8px;color:#fff;background:#b23a2c}
 .pc.u{background:#b8860b}.pc.v{background:#2e7d4f}
 .teach{float:right;color:var(--mute)}
+.say-hint{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1f3b2c;color:#fff;padding:12px 16px;border-radius:12px;max-width:min(92vw,520px);z-index:50;box-shadow:0 6px 20px rgba(0,0,0,.25);font-size:15px}
 </style>
 </head>
 <body>
@@ -184,7 +185,18 @@ let tts=null;
 try{window.claude?.use?.('tts').then(t=>{tts=t}).catch(()=>{})}catch(e){}
 function pickVoice(){try{const v=speechSynthesis.getVoices().filter(x=>/^en[-_]/i.test(x.lang));const good=/natural|premium|enhanced|neural|google|daniel|serena|kate|libby|sonia|ryan|arthur|martha/i;
   return v.find(x=>/GB/i.test(x.lang)&&good.test(x.name))||v.find(x=>/GB/i.test(x.lang))||v.find(x=>good.test(x.name))||v[0]||null}catch(e){return null}}
-function browserSay(t){try{const u=new SpeechSynthesisUtterance(t);const v=pickVoice();if(v)u.voice=v;u.lang=v?v.lang:'en-GB';u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function sayHint(msg){let h=$('#say-hint');if(!h){h=document.createElement('div');h.id='say-hint';h.className='say-hint';h.setAttribute('role','status');document.body.appendChild(h)}h.textContent=msg;h.hidden=false;clearTimeout(sayHint.t);sayHint.t=setTimeout(()=>{h.hidden=true},6000)}
+try{if(window.speechSynthesis){speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}}catch(e){}
+function browserSay(t){
+  if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined'){sayHint('Dieser Browser kann nicht vorlesen. Probier Chrome, Edge oder Safari.');return}
+  try{
+    const ss=speechSynthesis;const go=()=>{const u=new SpeechSynthesisUtterance(t);const v=pickVoice();if(v)u.voice=v;u.lang=v?v.lang:'en-GB';u.rate=.9;
+      let started=false;u.onstart=()=>{started=true};u.onerror=e=>{if(e.error!=='interrupted'&&e.error!=='canceled')sayHint('Vorlesen nicht möglich ('+e.error+'). Ist der Ton am Gerät eingeschaltet?')};
+      ss.resume();ss.speak(u);
+      setTimeout(()=>{if(!started&&!ss.speaking){const n=ss.getVoices().filter(x=>/^en/i.test(x.lang)).length;sayHint(n?'Kein Ton? Prüfe die Lautstärke und ob das Handy auf lautlos steht.':'Auf diesem Gerät ist keine englische Stimme installiert. Unter Einstellungen → Sprache → Text-zu-Sprache kannst du Englisch hinzufügen.')}},2500)};
+    if(ss.speaking||ss.pending){ss.cancel();setTimeout(go,120)}else go();
+  }catch(e){sayHint('Vorlesen nicht möglich.')}
+}
 function say(t){if(tts){tts.speak(t.slice(0,2000),{language:'en',rate:.9}).catch(e=>{if(e&&e.code==='not_granted')tts=null;if(!e||e.code!=='viewer_stopped')browserSay(t)})}else browserSay(t)}
 
 /* ---------- exercises ---------- */
