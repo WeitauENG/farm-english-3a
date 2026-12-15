@@ -151,7 +151,7 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px;padding
 <body>
 <header class="top band"><div class="wrap">
 <a class="brand" href="#start"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M3 27V13L15 4l12 9v14z" fill="#c63d2f"/><path d="M3 13L15 4l12 9" fill="none" stroke="#fff" stroke-width="2"/><rect x="11" y="17" width="8" height="10" fill="#fff"/><path d="M11 17l8 10M19 17l-8 10" stroke="#c63d2f" stroke-width="1.5"/></svg>Farm English 3a</a>
-<nav class="main" aria-label="Hauptmenü"><a href="#start">Module</a><a href="#zeiten">Zeiten</a><a href="#verben">Verben</a><a href="#kompetenzen">Meine Kompetenzen</a></nav>
+<nav class="main" aria-label="Hauptmenü"><a href="#start">Module</a><a href="#kompetenzen">Meine Kompetenzen</a></nav>
 <div class="lvl" role="group" aria-label="Niveau"><button id="lv-basis" data-l="basis">Basis</button><button id="lv-plus" data-l="plus">Plus</button><button id="lv-expert" data-l="expert">Expert</button></div>
 </div></header>
 <div id="app"><p class="band" style="padding-block:40px">Die Lernseite wird geladen …</p></div>
@@ -275,7 +275,8 @@ function vModul(id){
   app.innerHTML=`<main class="band"><div class="wrap"><div class="crumb"><a href="#start">Module</a> › Modul ${m.id}</div><h1 class="page">Modul ${m.id}: ${esc(m.en)}</h1>
   <div class="goal"><b>Grundkompetenz (GK) · Basis</b>I can ${esc(m.gk)}</div><div class="goal"><b>Erweiterungskompetenz (EK) · Plus</b>I can ${esc(m.ek)}</div><div class="goal"><b>Expert · Ziel B1</b>Alles aus GK und EK, dazu Lese-, Lücken- und Schreibaufgaben wie in Cambridge B1 Preliminary. Vorbereitung auf einen Aufbaulehrgang.</div>
   <h2>Einheiten</h2><ol class="units">${us.map(u=>{const r=store.get('mini.'+u.id+'.'+level);return `<li><a href="#${unitKey(u.id)}"><span class="no">${u.id}</span><span><b>${esc(u.en)}</b><br><span class="note">${esc(u.kurz)}</span></span><span class="st">${r?`Mini-Check ${r.pct} %`:''}</span></a></li>`}).join('')}
-  <li><a href="#check-${m.id}"><span class="no">✓</span><span><b>Kompetenzcheck Modul ${m.id}</b><br><span class="note">GK-Teil für alle, EK-Teil für Plus</span></span><span class="st">${statusChips(m.id)}</span></a></li></ol></div></main>`;
+  <li><a href="#check-${m.id}"><span class="no">✓</span><span><b>Kompetenzcheck Modul ${m.id}</b><br><span class="note">GK-Teil für alle, EK-Teil für Plus</span></span><span class="st">${statusChips(m.id)}</span></a></li></ol>
+  ${m.id==3?`<h2>Nachschlagen und trainieren</h2><ol class="units"><li><a href="#zeiten"><span class="no">⏱</span><span><b>Alle Zeiten auf einen Blick</b><br><span class="note">Zeitstrahl, Bildung, Signalwörter</span></span><span class="st"></span></a></li><li><a href="#verben"><span class="no">↻</span><span><b>Unregelmäßige Verben</b><br><span class="note">Liste zum Suchen und Verb-Trainer</span></span><span class="st"></span></a></li></ol>`:''}</div></main>`;
 }
 function vUnit(uid,tab){
   const u=D.units.find(x=>x.id===uid);if(!u)return vStart();setNav('');
@@ -326,8 +327,8 @@ function vKomp(){
   <p class="note">Gespeichert nur in diesem Browser. Auf einem anderen Gerät ist die Liste leer.</p></div></main>`;
 }
 function vVerben(){
-  setNav('verben');const V=D.verben;
-  app.innerHTML=`<main class="band"><div class="wrap"><h1 class="page">Die wichtigsten unregelmäßigen Verben</h1><p class="lead">Lerne die Formen. Basis: Grundform und Vergangenheit. Plus: zusätzlich die 3. Form.</p>
+  setNav('');const V=D.verben;
+  app.innerHTML=`<main class="band"><div class="wrap"><div class="crumb"><a href="#start">Module</a> › <a href="#modul-3">Modul 3</a> › Verben</div><h1 class="page">Die wichtigsten unregelmäßigen Verben</h1><p class="lead">Lerne die Formen. Basis: Grundform und Vergangenheit. Plus: zusätzlich die 3. Form.</p>
   <h2>Verb-Trainer</h2><section class="ex" id="trainer"><p class="de">10 zufällige Verben. Schreib ${level==='basis'?'die Vergangenheit (past simple)':'die Vergangenheit und die 3. Form'}.</p><div id="tr-items"></div><div class="acts"><button class="btn" type="button" id="tr-go">Check</button><button class="btn sec" type="button" id="tr-new">Neue Verben</button><span class="score" id="tr-sc" aria-live="polite"></span></div></section>
   <h2>Liste</h2><label class="note" for="vf">Suchen</label><br><input class="gap" id="vf" placeholder="z. B. go oder gehen" style="width:min(100%,320px);margin-bottom:10px">
   <div class="scroll"><table><thead><tr><th>Grundform</th><th>Past simple</th><th>3. Form</th><th>Deutsch</th></tr></thead><tbody id="vt"></tbody></table></div></div></main>`;
@@ -356,8 +357,8 @@ function tline(m){
 }
 function zcard(z,inl){return `<div class="tz${inl?' inl':''}"><h3>${esc(z.en)} <small>${esc(z.de)}</small>${z.lvl==='plus'?'<span class="pl">Plus</span>':''}</h3>${tline(z.mark)}<p class="exm">${md(z.ex)}</p><dl><dt>Bildung</dt><dd>${esc(z.form)}</dd><dt>Wofür?</dt><dd>${esc(z.use)}</dd><dt>Signalwörter</dt><dd>${esc(z.signal)}</dd></dl></div>`}
 function vZeiten(){
-  setNav('zeiten');const B=D.zeiten.filter(z=>z.lvl==='basis'),P=D.zeiten.filter(z=>z.lvl==='plus');
-  app.innerHTML=`<main class="band"><div class="wrap"><h1 class="page">Die Zeiten auf einen Blick</h1><p class="lead">Jeder Zeitstrahl zeigt, wann etwas passiert: in der Vergangenheit (past), jetzt (present) oder in der Zukunft (future).</p>
+  setNav('');const B=D.zeiten.filter(z=>z.lvl==='basis'),P=D.zeiten.filter(z=>z.lvl==='plus');
+  app.innerHTML=`<main class="band"><div class="wrap"><div class="crumb"><a href="#start">Module</a> › <a href="#modul-3">Modul 3</a> › Zeiten</div><h1 class="page">Die Zeiten auf einen Blick</h1><p class="lead">Jeder Zeitstrahl zeigt, wann etwas passiert: in der Vergangenheit (past), jetzt (present) oder in der Zukunft (future).</p>
   <h2>Die 6 wichtigsten Zeiten</h2><div class="tzs">${B.map(z=>zcard(z)).join('')}</div>
   ${level!=='basis'?`<h2>Plus: weitere Zeiten zum Erkennen</h2><p class="note">Diese Zeiten musst du nicht selbst bilden können, aber in Texten erkennen.</p><div class="tzs">${P.map(z=>zcard(z)).join('')}</div>`:`<p class="note">Im Niveau Plus siehst du hier noch 7 weitere Zeiten zum Erkennen.</p>`}</div></main>`;
 }
