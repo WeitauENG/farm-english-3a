@@ -253,14 +253,14 @@ function evalEx(sec,ex,show){
   let ok=0;const items=ex.items||[];
   items.forEach((it,i)=>{
     let good=false, sol='';
-    if(ex.type==='gap'){const el=$('#'+sec.id+'-'+i);good=it.a.some(a=>norm(a)===norm(el.value));sol=it.a[0];mark(el,good,el.value.trim()!==''||show);
+    if(ex.type==='gap'){const el=$('#'+sec.id+'-'+i);good=transOk(el.value,it.a);sol=it.a[0];mark(el,good,el.value.trim()!==''||show);
       addSol(el.closest('.it'),!good&&show?sol:'');addWhy(el.closest('.it'),!good&&(show||el.value.trim()!=='')?it.e:'');}
     else if(ex.type==='choice'||ex.type==='tf'){const g=$(`.opts[data-i="${i}"]`,sec);const b=$('[aria-pressed=true]',g);const want=ex.type==='tf'?(it.a?0:1):it.a;
       good=!!b&&+b.dataset.j===want;$$('.opt',g).forEach(x=>x.classList.remove('ok','bad'));if(b)b.classList.add(good?'ok':'bad');if(show)$$('.opt',g)[want].classList.add('ok');addWhy(g.closest('.it'),!good&&(show||!!b)?it.e:'');}
     else if(ex.type==='trans'){const el=$('#'+sec.id+'-'+i);good=el.value.trim()!==''&&transOk(el.value,it.a);mark(el,good,el.value.trim()!==''||show);
       addSol(el.closest('.it'),!good&&(show||el.value.trim()!=='')?it.a[0]:'');addWhy(el.closest('.it'),!good&&(show||el.value.trim()!=='')?it.e:'');}
     else if(ex.type==='match'){const el=$('#'+sec.id+'-'+i);good=el.value===it.a;mark(el,good,el.value!==''||show);addSol(el.closest('.it'),!good&&show?it.a:'');addWhy(el.closest('.it'),!good&&(show||el.value!=='')?it.e:'');}
-    else if(ex.type==='order'){const o=$(`.ord[data-i="${i}"]`,sec);const v=$$('.line .w',o).map(b=>b.textContent).join(' ');good=it.a.some(a=>norm(a)===norm(v));const line=$('.line',o);mark(line,good,v!==''||show);addSol(o.closest('.it'),!good&&show?it.a[0]:'');addWhy(o.closest('.it'),!good&&(show||v!=='')?it.e:'');}
+    else if(ex.type==='order'){const o=$(`.ord[data-i="${i}"]`,sec);const v=$$('.line .w',o).map(b=>b.textContent).join(' ');good=transOk(v,it.a);const line=$('.line',o);mark(line,good,v!==''||show);addSol(o.closest('.it'),!good&&show?it.a[0]:'');addWhy(o.closest('.it'),!good&&(show||v!=='')?it.e:'');}
     if(good)ok++;
   });
   return [ok,items.length];

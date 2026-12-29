@@ -298,9 +298,9 @@ function session(opt){
     chk.onclick=()=>{let ok=false,sol='';
       if(c.type==='tf'){const want=it.a?0:1;ok=answer===want;sol=it.a?'True':'False';$$('.opt',body)[want].classList.add('ok');if(!ok)$$('.opt',body)[answer].classList.add('bad')}
       else if(c.type==='choice'){const o=c.opts||it.o;const want=c.opts?o.indexOf(c.ans):it.a;ok=answer===want;sol=o[want];$$('.opt',body)[want].classList.add('ok');if(!ok)$$('.opt',body)[answer].classList.add('bad')}
-      else if(c.type==='gap'){const v=$('#ans',body).value;ok=it.a.some(x=>norm(x)===norm(v));sol=it.a[0]}
+      else if(c.type==='gap'){const v=$('#ans',body).value;ok=transOk(v,it.a);sol=it.a[0]}
       else if(c.type==='trans'){ok=transOk($('#ans',body).value,it.a);sol=it.a[0]}
-      else if(c.type==='order'){const v=$$('#line .tile',body).map(t=>t.textContent).join(' ');ok=it.a.some(x=>norm(x)===norm(v));sol=it.a[0]}
+      else if(c.type==='order'){const v=$$('#line .tile',body).map(t=>t.textContent).join(' ');ok=transOk(v,it.a);sol=it.a[0]}
       $$('.opt,.tile,#ans',body).forEach(x=>x.disabled=true);
       if(opt.exam){if(!first.has(c.key))first.set(c.key,ok);done++;adv();return}
       if(!first.has(c.key)){first.set(c.key,ok);if(opt.onItem)opt.onItem(c,ok)}
