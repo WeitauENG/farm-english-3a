@@ -211,7 +211,16 @@ const transOk=(i,A)=>{const S=new Set(A.flatMap(tVariants));return tVariants(i).
 /* ---- speech ---- */
 function pickVoice(){try{const v=speechSynthesis.getVoices().filter(x=>/^en[-_]/i.test(x.lang));const good=/natural|premium|enhanced|neural|google|daniel|serena|kate|libby|sonia|ryan|arthur|martha/i;return v.find(x=>/GB/i.test(x.lang)&&good.test(x.name))||v.find(x=>/GB/i.test(x.lang))||v.find(x=>good.test(x.name))||v[0]||null}catch(e){return null}}
 try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}catch(e){}
-function say(t){try{const ss=speechSynthesis;const go=()=>{const u=new SpeechSynthesisUtterance(t);const v=pickVoice();if(v)u.voice=v;u.lang=v?v.lang:'en-GB';u.rate=.9;ss.resume();ss.speak(u)};if(ss.speaking||ss.pending){ss.cancel();setTimeout(go,120)}else go()}catch(e){toast('Vorlesen geht in diesem Browser nicht.')}}
+let tts=null;
+try{window.claude?.use?.('tts').then(t=>{tts=t}).catch(()=>{})}catch(e){}
+function browserSay(t){
+  if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined'){toast('Dieser Browser kann nicht vorlesen. Probier Chrome, Edge oder Safari.');return}
+  try{const ss=speechSynthesis;const go=()=>{const u=new SpeechSynthesisUtterance(t);const v=pickVoice();if(v)u.voice=v;u.lang=v?v.lang:'en-GB';u.rate=.9;
+      let started=false;u.onstart=()=>{started=true};u.onerror=e=>{if(e.error!=='interrupted'&&e.error!=='canceled')toast('Vorlesen nicht möglich ('+e.error+'). Ist der Ton eingeschaltet?')};
+      ss.resume();ss.speak(u);
+      setTimeout(()=>{if(!started&&!ss.speaking){const n=ss.getVoices().filter(x=>/^en/i.test(x.lang)).length;toast(n?'Kein Ton? Prüfe die Lautstärke und ob das Gerät auf lautlos steht.':'Auf diesem Gerät ist keine englische Stimme installiert. Unter Einstellungen → Sprache → Text-zu-Sprache Englisch hinzufügen.')}},2500)};
+    if(ss.speaking||ss.pending){ss.cancel();setTimeout(go,120)}else go()}catch(e){toast('Vorlesen nicht möglich.')}}
+function say(t){if(tts){tts.speak(String(t).slice(0,2000),{language:'en',rate:.9}).catch(e=>{if(e&&e.code==='not_granted')tts=null;if(!e||e.code!=='viewer_stopped')browserSay(t)})}else browserSay(t)}
 const SAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3500)}
 
@@ -436,7 +445,7 @@ function vRef(){
   <div class="card" style="padding:6px 10px"><table class="vb"><tr><th></th><th>Grundform</th><th>Vergangenheit</th><th>3. Form</th></tr>${D.verben.map(v=>`<tr><td><button class="say sm" data-say="${esc(v[0]+', '+v[1].replace(' / ',', ')+', '+v[2])}" aria-label="Vorlesen">${SAY}</button></td><td><b>${esc(v[0])}</b><div class="muted small">${esc(v.slice(3).join(', '))}</div></td><td>${esc(v[1])}</td><td>${esc(v[2])}</td></tr>`).join('')}</table></div>`;
   $$('[data-say]',main).forEach(b=>b.onclick=e=>{e.preventDefault();say(b.dataset.say)});
 }
-function route(){header();const h=location.hash.slice(1)||'weg';let m;
+function route(){$$('.sess').forEach(x=>x.remove());document.body.style.overflow='';header();const h=location.hash.slice(1)||'weg';let m;
   if(m=h.match(/^u-(\d+\.\d+)$/))vUnit(m[1]);else if(m=h.match(/^(check|wertung)-(\d+)$/))vCheck(+m[2],m[1]==='wertung');else if(h==='nachschlagen')vRef();else if(h==='training')vTraining();else if(h==='ich')vIch();else vWeg();scrollTo(0,0)}
 addEventListener('hashchange',route);
 /* level dialog */
